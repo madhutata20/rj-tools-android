@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,7 +20,6 @@ jobs:
           java-version: '17'
 
       # GitHub-hosted Ubuntu runners already include the Android SDK.
-      # Avoid installing the obsolete SDK package named `tools`.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -25,8 +27,24 @@ jobs:
       - name: Build the APK
         run: gradle :app:assembleDebug --no-daemon
 
-      - name: Keep the APK
+      - name: Prepare shareable APK
+        run: cp app/build/outputs/apk/debug/*.apk RJ-Tools.apk
+
+      - name: Save APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: RJ-Tools-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: RJ-Tools.apk
+          retention-days: 90
+
+      - name: Publish APK download on GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: RJ Tools v1.0.0
+          body: |
+            First public Android APK release of RJ Tools.
+            Download RJ-Tools.apk below and install it on your Android phone.
+          files: RJ-Tools.apk
+          overwrite_files: true
+          make_latest: true
