@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "RJ Tools"
-include ':app'
+include ':app', ':trainradar'
