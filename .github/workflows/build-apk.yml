@@ -1,4 +1,4 @@
-name: Build RJ Tools APK
+name: Build Android APKs
 
 on:
   push:
@@ -19,32 +19,44 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # GitHub-hosted Ubuntu runners already include the Android SDK.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build the APK
+      - name: Build RJ Tools
         run: gradle :app:assembleDebug --no-daemon
 
-      - name: Prepare shareable APK
-        run: cp app/build/outputs/apk/debug/*.apk RJ-Tools.apk
+      - name: Build TrainRadar
+        run: gradle :trainradar:assembleDebug --no-daemon
 
-      - name: Save APK as workflow artifact
+      - name: Prepare APKs
+        run: |
+          cp app/build/outputs/apk/debug/*.apk RJ-Tools.apk
+          cp trainradar/build/outputs/apk/debug/*.apk TrainRadar.apk
+
+      - name: Upload RJ Tools APK
         uses: actions/upload-artifact@v4
         with:
           name: RJ-Tools-apk
           path: RJ-Tools.apk
           retention-days: 90
 
-      - name: Publish APK download on GitHub Releases
+      - name: Upload TrainRadar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TrainRadar-apk
+          path: TrainRadar.apk
+          retention-days: 90
+
+      - name: Publish APK downloads on GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
-          name: RJ Tools v1.0.0
+          name: Android APKs v1.0.0
           body: |
-            First public Android APK release of RJ Tools.
-            Download RJ-Tools.apk below and install it on your Android phone.
-          files: RJ-Tools.apk
+            Android APK builds for RJ Tools and TrainRadar.
+          files: |
+            RJ-Tools.apk
+            TrainRadar.apk
           overwrite_files: true
           make_latest: true
